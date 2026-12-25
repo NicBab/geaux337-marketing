@@ -2,8 +2,11 @@
 import { useSearchParams } from "next/navigation";
 import { format, isValid, parseISO } from "date-fns";
 import { eventPhase, rangeForDate, rangeForQuick } from "@/lib/dates";
-import { CATEGORIES } from "../event-categories";
-import type { CategoryFilter, EventRecord } from "../events.types";
+import type {
+  CategoryFilter,
+  CategoryOption,
+  EventRecord,
+} from "../events.types";
 export const datePresets = [
   { id: "today", label: "Today" },
   { id: "tonight", label: "Tonight" },
@@ -19,12 +22,13 @@ export function filterDiscovery(
   period: string,
   now: number,
   city = "",
+  endDate?: Date,
 ) {
   const range = date
-    ? rangeForDate(date)
+    ? rangeForDate(date, endDate ?? date)
     : datePresets.some((p) => p.id === period)
       ? rangeForQuick(period, new Date(now))
-      : undefined;
+      : rangeForQuick("all", new Date(now));
   const term = query.trim().toLowerCase();
   return events.filter((event) => {
     const phase = eventPhase(event, now);
@@ -32,13 +36,12 @@ export function filterDiscovery(
     const start = Date.parse(event.start_time);
     const end = Date.parse(event.end_time ?? event.start_time);
     const inRange =
-      !range ||
-      (start < range.end.getTime() &&
-        (start >= range.start.getTime() || end > range.start.getTime()));
+      start < range.end.getTime() &&
+      (start >= range.start.getTime() || end > range.start.getTime());
     const grace =
-      period === "today" &&
+      !date &&
+      (period === "today" || !datePresets.some((p) => p.id === period)) &&
       phase === "passed" &&
-      range &&
       start < range.start.getTime();
     return (
       (inRange || grace) &&
@@ -56,20 +59,32 @@ export function filterDiscovery(
     );
   });
 }
-export function useDiscoveryFilters(events: EventRecord[], now: number) {
+export function useDiscoveryFilters(
+  events: EventRecord[],
+  now: number,
+  categories: CategoryOption[],
+) {
   const params = useSearchParams();
   const rawCategory = params.get("cat")?.toLowerCase();
   const category: CategoryFilter =
-    CATEGORIES.find((c) => c.id === rawCategory)?.id ?? "all";
+    categories.find((c) => c.id === rawCategory)?.id ?? "all";
   const query = params.get("q") ?? "";
   const city = params.get("city") ?? "";
-  const period = params.get("when") ?? "";
+  const rawPeriod = params.get("when") ?? "";
+  const period = datePresets.some((p) => p.id === rawPeriod) ? rawPeriod : "";
   const rawDate = params.get("date");
   const parsed =
     rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
       ? parseISO(rawDate)
       : undefined;
   const selectedDate = parsed && isValid(parsed) ? parsed : undefined;
+  const rawEnd = params.get("to");
+  const parsedEnd =
+    rawEnd && /^\d{4}-\d{2}-\d{2}$/.test(rawEnd) ? parseISO(rawEnd) : undefined;
+  const selectedEndDate =
+    selectedDate && parsedEnd && isValid(parsedEnd) && parsedEnd >= selectedDate
+      ? parsedEnd
+      : undefined;
   function update(values: Record<string, string | undefined>) {
     const next = new URLSearchParams(window.location.search);
     Object.entries(values).forEach(([key, value]) =>
@@ -89,6 +104,7 @@ export function useDiscoveryFilters(events: EventRecord[], now: number) {
     city,
     period,
     selectedDate,
+    selectedEndDate,
     list: filterDiscovery(
       events,
       category,
@@ -97,18 +113,24 @@ export function useDiscoveryFilters(events: EventRecord[], now: number) {
       period,
       now,
       city,
+      selectedEndDate,
     ),
     cities: [...new Set(events.map((e) => e.city))].sort(),
     setQuery: (q: string) => update({ q }),
     setCity: (city: string) => update({ city }),
     setCategory: (cat: CategoryFilter) =>
       update({ cat: cat === "all" ? undefined : cat }),
-    chooseDate: (value?: Date) =>
+    chooseDate: (value?: Date, end?: Date) =>
       update({
         date: value ? format(value, "yyyy-MM-dd") : undefined,
+        to: end ? format(end, "yyyy-MM-dd") : undefined,
         when: undefined,
       }),
     choosePreset: (value: DatePreset) =>
-      update({ date: undefined, when: period === value ? undefined : value }),
+      update({
+        date: undefined,
+        to: undefined,
+        when: period === value ? undefined : value,
+      }),
   };
 }

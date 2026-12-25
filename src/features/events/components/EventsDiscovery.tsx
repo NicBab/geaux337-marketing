@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { format } from "date-fns";
 import { CalendarDays, ChevronDown, Search, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -11,16 +10,28 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/Popover";
-import { CATEGORIES } from "../event-categories";
+import { DateRangeFields } from "./DateRangeFields";
+import { dateButtonLabel, rangeForDate, rangeForQuick } from "@/lib/dates";
 import { useEventCatalog } from "../hooks/useEventCatalog";
 import { useDiscoveryFilters, datePresets } from "../hooks/useDiscoveryFilters";
 import { EventResults } from "./EventResults";
 import { EventMap } from "./EventMap";
 export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
-  const { events, now, unavailable } = useEventCatalog();
-  const filters = useDiscoveryFilters(events, now);
-  const { category: cat, query: q, period: when, selectedDate, list } = filters;
+  const { events, categories, now, unavailable } = useEventCatalog();
+  const filters = useDiscoveryFilters(events, now, categories);
+  const {
+    category: cat,
+    query: q,
+    period: when,
+    selectedDate,
+    selectedEndDate,
+    list,
+  } = filters;
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [custom, setCustom] = useState(false);
+  const range = selectedDate
+    ? rangeForDate(selectedDate, selectedEndDate ?? selectedDate)
+    : rangeForQuick(when, new Date(now));
   return (
     <>
       <section className="event-discovery bg-ink text-ink-foreground">
@@ -57,7 +68,13 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+            <Popover
+              open={calendarOpen}
+              onOpenChange={(value) => {
+                setCalendarOpen(value);
+                if (!value) setCustom(false);
+              }}
+            >
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
@@ -67,44 +84,75 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
                 >
                   <CalendarDays className="mr-1 size-6 text-accent" />
                   {selectedDate
-                    ? format(selectedDate, "EEE, MMM d")
-                    : "Choose a date"}
+                    ? dateButtonLabel("custom", range.start, range.end)
+                    : when
+                      ? dateButtonLabel(when, range.start)
+                      : "Choose a date"}
                   <ChevronDown className="ml-2 size-5 text-muted-foreground" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent
-                className="event-discovery w-auto rounded-3xl border-border bg-popover p-2 text-popover-foreground shadow-2xl"
+                className="event-discovery w-auto max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-3xl border-border bg-popover p-2 text-popover-foreground shadow-2xl"
                 align="start"
                 sideOffset={12}
               >
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={(value) => {
-                    filters.chooseDate(value);
-                    setCalendarOpen(false);
-                  }}
-                  initialFocus
-                  className="event-calendar pointer-events-auto p-3 [--cell-size:2.5rem]"
-                />
-                {selectedDate && (
-                  <div className="border-t border-border p-2">
-                    <Button
-                      variant="ghost"
-                      className="w-full"
-                      onClick={() => {
-                        filters.chooseDate();
-                        setCalendarOpen(false);
-                      }}
-                    >
-                      Any date
-                    </Button>
-                  </div>
+                {custom ? (
+                  <DateRangeFields
+                    start={selectedDate}
+                    end={selectedEndDate ?? selectedDate}
+                    onApply={(start, end) => {
+                      filters.chooseDate(start, end);
+                      setCalendarOpen(false);
+                      setCustom(false);
+                    }}
+                  />
+                ) : (
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(value) => {
+                      filters.chooseDate(value);
+                      setCalendarOpen(false);
+                    }}
+                    initialFocus
+                    className="event-calendar pointer-events-auto p-3 [--cell-size:2.5rem]"
+                  />
                 )}
+                <div className="border-t border-border p-2 grid gap-1">
+                  <Button variant="ghost" onClick={() => setCustom((v) => !v)}>
+                    {custom ? "Choose a single date" : "Custom date range"}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="w-full"
+                    onClick={() => {
+                      filters.chooseDate();
+                      setCustom(false);
+                      setCalendarOpen(false);
+                    }}
+                  >
+                    Clear date · Next 2 weeks
+                  </Button>
+                </div>
               </PopoverContent>
             </Popover>
           </div>
 
+          <div className="mt-4">
+            <select
+              aria-label="Filter by category"
+              value={cat}
+              onChange={(e) => filters.setCategory(e.target.value)}
+              className="h-12 max-w-full min-w-48 rounded-full border border-border bg-card px-5 text-foreground"
+            >
+              <option value="all">All categories</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <div
             className="mt-4 flex gap-2 overflow-x-auto pb-2"
             role="group"
@@ -128,7 +176,7 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
             role="group"
             aria-label="Filter by category"
           >
-            {[{ id: "all" as const, label: "All" }, ...CATEGORIES].map(
+            {[{ id: "all" as const, label: "All" }, ...categories].map(
               (category) => (
                 <Button
                   variant="ghost"
@@ -173,6 +221,7 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
               aria-live="polite"
             >
               {list.length} {list.length === 1 ? "listing" : "listings"}
+              {!when && !selectedDate ? " · Next 2 weeks" : ""}
             </p>
           )}
           {mapMode && !unavailable ? (

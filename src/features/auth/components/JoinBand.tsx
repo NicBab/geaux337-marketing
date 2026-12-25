@@ -9,7 +9,7 @@ export function JoinBand({
   sub?: string;
 }) {
   return (
-    <section className="bg-primary text-primary-foreground">
+    <section className="bg-cta text-cta-foreground">
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 py-20 md:flex-row md:items-end">
         <div>
           <h2 className="font-display text-5xl leading-none uppercase md:text-7xl">

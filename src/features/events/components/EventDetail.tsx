@@ -40,7 +40,7 @@ export function EventDetail({ event }: { event: EventRecord }) {
         </Link>
       </section>
     );
-  const category = categoryLabel(event.category);
+  const category = categoryLabel(event.category, event.categoryLabel);
   const location = [event.venue_name, event.address, event.city, "Louisiana"]
     .filter(Boolean)
     .join(", ");

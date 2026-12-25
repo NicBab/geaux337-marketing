@@ -50,7 +50,7 @@ export function EventRow({
       </div>
       <div className="min-w-0">
         <p className="text-xs font-semibold tracking-widest text-primary uppercase">
-          {categoryLabel(event.category)}
+          {categoryLabel(event.category, event.categoryLabel)}
           {promoted ? " · Featured" : ""}
           {phase === "passed" ? " · Passed" : ""}
         </p>

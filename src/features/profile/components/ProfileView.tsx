@@ -1,4 +1,5 @@
 "use client";
+import { clientUrl } from "@/config/auth";
 import { adminUrl, organizerUrl } from "@/config/auth";
 import type { OrganizerStatus } from "@/features/auth/api/organizer-access";
 import { useState, type ReactNode } from "react";
@@ -212,13 +213,13 @@ export function ProfileView({
           </button>
           <div className="ml-4 h-px bg-border" />
           <a
-            href="/"
+            href={clientUrl}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-3 px-4 py-3.5 active:bg-foreground/[0.03]"
           >
             <Globe className="h-[18px] w-[18px] text-brand" strokeWidth={2} />
-            <span className="flex-1 text-[14.5px]">geaux337.com</span>
+            <span className="flex-1 text-[14.5px]">Go to App</span>
             <ExternalLink
               className="h-4 w-4 text-foreground/25"
               strokeWidth={2}

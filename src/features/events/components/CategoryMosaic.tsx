@@ -1,27 +1,48 @@
+"use client";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { MarketingImage } from "@/components/ui/MarketingImage";
-import { img } from "@/config/site-images";
-import { CATEGORIES } from "../event-categories";
-const art = {
-  music: { image: img.music, blurb: "Zydeco, Cajun, blues & brass" },
-  food: { image: img.food, blurb: "Boils, boudin & pop-ups" },
-  festivals: { image: img.festival, blurb: "Every weekend, somewhere" },
-  nightlife: { image: img.nightlife, blurb: "Downtown after dark" },
-  family: { image: img.family, blurb: "Markets, parks & kid stuff" },
-  arts: { image: img.market, blurb: "Makers, art & culture" },
-  sports: { image: img.outdoor, blurb: "Game days & outdoor adventures" },
-};
-const categories = [...CATEGORIES]
-  .sort(
-    (a, b) => Object.keys(art).indexOf(a.id) - Object.keys(art).indexOf(b.id),
-  )
-  .map((category) => ({
-    ...category,
-    ...art[category.id],
-  }));
-export function CategoryMosaic() {
+import { useEventCatalog } from "../hooks/useEventCatalog";
+function categoryArt(img: {
+  music?: string;
+  food?: string;
+  festival?: string;
+  nightlife?: string;
+  family?: string;
+  market?: string;
+  outdoor?: string;
+}): Record<string, { image?: string; blurb: string }> {
+  return {
+    music: { image: img.music, blurb: "Zydeco, Cajun, blues & brass" },
+    food: { image: img.food, blurb: "Boils, boudin & pop-ups" },
+    festivals: { image: img.festival, blurb: "Every weekend, somewhere" },
+    nightlife: { image: img.nightlife, blurb: "Downtown after dark" },
+    family: { image: img.family, blurb: "Markets, parks & kid stuff" },
+    arts: { image: img.market, blurb: "Makers, art & culture" },
+    sports: { image: img.outdoor, blurb: "Game days & outdoor adventures" },
+  };
+}
+export function CategoryMosaic({
+  images,
+}: {
+  images: Parameters<typeof categoryArt>[0];
+}) {
+  const { categories: catalog } = useEventCatalog();
+  const art = categoryArt(images);
+  const categories = [...catalog]
+    .sort(
+      (a, b) =>
+        (Object.hasOwn(art, a.id) ? Object.keys(art).indexOf(a.id) : 99) -
+        (Object.hasOwn(art, b.id) ? Object.keys(art).indexOf(b.id) : 99),
+    )
+    .map((category) => ({
+      ...category,
+      ...(Object.hasOwn(art, category.id)
+        ? art[category.id]
+        : { image: undefined, blurb: "" }),
+    }));
+  if (!categories.length) return null;
   return (
     <section className="bg-ink py-24 text-ink-foreground">
       <div className="mx-auto max-w-7xl px-5">

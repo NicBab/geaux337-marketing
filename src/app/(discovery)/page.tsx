@@ -1,3 +1,4 @@
+import { img } from "@/config/site-images";
 import { HomeHero } from "@/features/home/components/HomeHero";
 import { Marquee } from "@/features/home/components/Marquee";
 import { WeekendEvents } from "@/features/events/components/WeekendEvents";
@@ -13,7 +14,7 @@ export default function Page() {
       <HomeHero />
       <Marquee />
       <WeekendEvents />
-      <CategoryMosaic />
+      <CategoryMosaic images={img} />
       <HowItWorks />
       <LocalLove />
       <OrganizerBand />
