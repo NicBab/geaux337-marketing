@@ -1,0 +1,76 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { PageHero } from "@/components/ui/PageHero";
+import { JoinBand } from "@/features/auth/components/JoinBand";
+import { img } from "@/config/site-images";
+export function AboutContent() {
+  return (
+    <>
+      <PageHero
+        eyebrow="About"
+        title="Made in the 337."
+        intro="We exist to get Acadiana out of the house and into the good stuff."
+        image={img.music}
+      />
+      <section className="mx-auto max-w-7xl px-5 py-20">
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <p className="text-xs font-semibold uppercase text-primary">
+              Our corner of Louisiana
+            </p>
+            <h2 className="mt-4 font-display text-5xl uppercase">
+              Local isn&apos;t a filter.
+              <br />
+              It&apos;s the whole point.
+            </h2>
+          </div>
+          <div className="space-y-6 text-lg text-muted-foreground">
+            <p className="font-serif text-2xl italic text-foreground">
+              The best things in Acadiana aren&apos;t always the easiest to
+              find.
+            </p>
+            <p>
+              A dance hall down the highway. A pop-up around the corner. A
+              market worth getting up early for. Geaux337 brings those plans
+              together so you can spend less time searching and more time
+              showing up.
+            </p>
+            <p>
+              For the locals who know every back road and the visitors here for
+              their first festival weekend: there&apos;s always something worth
+              getting out for.
+            </p>
+          </div>
+        </div>
+        <div className="mt-16 grid gap-8 border-t border-border pt-10 md:grid-cols-3">
+          {[
+            {
+              title: "Rooted here",
+              text: "Lafayette, Breaux Bridge, Broussard and the communities that give Acadiana its rhythm.",
+            },
+            {
+              title: "Every kind of plan",
+              text: "Live music and late nights. Family days and bayou mornings. The big festivals and the little discoveries.",
+            },
+            {
+              title: "More local love",
+              text: "A spotlight on independent venues, makers, artists and the people bringing us together.",
+            },
+          ].map((item) => (
+            <div key={item.title}>
+              <h3 className="font-display text-3xl uppercase">{item.title}</h3>
+              <p className="mt-4 text-muted-foreground">{item.text}</p>
+            </div>
+          ))}
+        </div>
+        <Button asChild size="lg" className="mt-12">
+          <Link href="/events">
+            Find your next adventure <ArrowUpRight />
+          </Link>
+        </Button>
+      </section>
+      <JoinBand />
+    </>
+  );
+}
