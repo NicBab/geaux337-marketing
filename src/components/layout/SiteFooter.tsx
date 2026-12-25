@@ -65,6 +65,7 @@ export function SiteFooter({ logoSrc }: { logoSrc: string }) {
           ))}
         </div>
         <div className="mt-16 flex flex-col gap-4 border-t border-ink-foreground/10 pt-6 text-xs opacity-60 sm:flex-row sm:justify-between">
+          <p>© 2026 Novaris Technologies</p>
           <p>© 2026 Geaux337. Made with pride in the 337.</p>
           <Link href="/contact" className="hover:underline">
             Questions? Get in touch <span aria-hidden>↗</span>
