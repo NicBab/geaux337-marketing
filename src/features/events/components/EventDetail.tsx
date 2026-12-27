@@ -8,7 +8,8 @@ import {
   MapPin,
   Ticket,
 } from "lucide-react";
-import { PageHero } from "@/components/ui/PageHero";
+import { MarketingImage } from "@/components/ui/MarketingImage";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Button } from "@/components/ui/Button";
 import {
   formatShortDay,
@@ -46,14 +47,17 @@ export function EventDetail({ event }: { event: EventRecord }) {
     .join(", ");
   return (
     <>
-      <PageHero
-        eyebrow={`${category} · ${event.city}${phase === "passed" ? " · Passed" : ""}`}
-        title={event.title}
-        intro={`${event.venue_name} · ${formatShortDay(event.start_time)}`}
-        image={event.image_detail_url ?? event.image_url}
-      />
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-16 lg:grid-cols-[1.4fr_1fr]">
-        <div>
+      <section className="relative flex min-h-[70vh] items-end overflow-hidden bg-ink text-ink-foreground">
+        <MarketingImage
+          src={event.image_detail_url ?? event.image_url}
+          alt=""
+          fetchPriority="high"
+          className="animate-kenburns absolute inset-0 size-full object-cover opacity-70"
+        />
+        <div className="scrim absolute inset-0" />
+      </section>
+      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
           <Link
             href={`/events?cat=${event.category}`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
@@ -61,13 +65,19 @@ export function EventDetail({ event }: { event: EventRecord }) {
             <ArrowLeft className="size-4" /> More {category.toLowerCase()}{" "}
             events
           </Link>
-          <div className="mt-8 flex items-center justify-between">
-            <h2 className="font-display text-4xl uppercase">Make a plan.</h2>
+          <Eyebrow className="mt-6 text-primary">
+            {category} · {event.city}
+            {phase === "passed" ? " · Passed" : ""}
+          </Eyebrow>
+          <div className="mt-3 flex items-start justify-between gap-4">
+            <h1 className="min-w-0 flex-1 break-words font-display text-4xl leading-tight uppercase md:text-5xl">
+              {event.title}
+            </h1>
             <FavoriteButton
               active={ids.has(event.id)}
               onClick={() => toggle(event.id)}
               label={event.title}
-              className="border border-border"
+              className="shrink-0 border border-border"
               size="lg"
             />
           </div>

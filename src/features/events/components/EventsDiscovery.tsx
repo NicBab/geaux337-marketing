@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { CalendarDays, ChevronDown, Search, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Search, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Calendar } from "@/components/ui/Calendar";
@@ -16,6 +16,7 @@ import { useEventCatalog } from "../hooks/useEventCatalog";
 import { useDiscoveryFilters, datePresets } from "../hooks/useDiscoveryFilters";
 import { EventResults } from "./EventResults";
 import { EventMap } from "./EventMap";
+import { categoryPillColor } from "../event-categories";
 export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
   const { events, categories, now, unavailable } = useEventCatalog();
   const filters = useDiscoveryFilters(events, now, categories);
@@ -34,9 +35,9 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
     : rangeForQuick(when, new Date(now));
   return (
     <>
-      <section className="event-discovery bg-ink text-ink-foreground">
+      <section className="bg-background text-foreground">
         <div className="mx-auto max-w-7xl px-5 py-10 md:py-14">
-          <div role="search" className="relative">
+          <div role="search" className="relative md:max-w-[92%]">
             <label htmlFor="event-search" className="sr-only">
               Search events, venues, and more
             </label>
@@ -51,7 +52,7 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
               onChange={(event) => filters.setQuery(event.target.value)}
               placeholder="Search events, venues, and more"
               autoComplete="off"
-              className="h-14 rounded-full border-border bg-card pr-12 pl-13 text-base shadow-sm placeholder:text-muted-foreground focus-visible:ring-2 [&::-webkit-search-cancel-button]:hidden"
+              className="h-12 rounded-full border-border bg-card pr-12 pl-13 text-base shadow-sm placeholder:text-muted-foreground focus-visible:ring-2 [&::-webkit-search-cancel-button]:hidden"
             />
             {q && (
               <Button
@@ -67,7 +68,7 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
             )}
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 grid grid-cols-2 items-center gap-3 sm:flex sm:flex-wrap">
             <Popover
               open={calendarOpen}
               onOpenChange={(value) => {
@@ -80,19 +81,24 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
                   variant="outline"
                   aria-label="Choose event date"
                   aria-expanded={calendarOpen}
-                  className="h-14 rounded-full border-border bg-card px-6 text-lg font-semibold shadow-none hover:bg-muted hover:text-foreground"
+                  className="h-14 min-w-0 w-full justify-between gap-1.5 rounded-full border-border bg-card px-3 text-sm font-semibold shadow-none hover:bg-muted hover:text-foreground sm:w-auto sm:gap-2 sm:px-6 sm:text-lg"
                 >
-                  <CalendarDays className="mr-1 size-6 text-accent" />
-                  {selectedDate
-                    ? dateButtonLabel("custom", range.start, range.end)
-                    : when
-                      ? dateButtonLabel(when, range.start)
-                      : "Choose a date"}
-                  <ChevronDown className="ml-2 size-5 text-muted-foreground" />
+                  <CalendarDays className="size-5 text-primary sm:mr-1 sm:size-6" />
+                  <span className="min-w-0 truncate">
+                    {selectedDate
+                      ? dateButtonLabel("custom", range.start, range.end)
+                      : when
+                        ? dateButtonLabel(when, range.start)
+                        : "Choose a date"}
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="size-5 text-muted-foreground sm:ml-2"
+                  />
                 </Button>
               </PopoverTrigger>
               <PopoverContent
-                className="event-discovery w-auto max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-3xl border-border bg-popover p-2 text-popover-foreground shadow-2xl"
+                className="w-auto max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-3xl border-border bg-popover p-2 text-popover-foreground shadow-2xl"
                 align="start"
                 sideOffset={12}
               >
@@ -136,22 +142,25 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
                 </div>
               </PopoverContent>
             </Popover>
-          </div>
-
-          <div className="mt-4">
-            <select
-              aria-label="Filter by category"
-              value={cat}
-              onChange={(e) => filters.setCategory(e.target.value)}
-              className="h-12 max-w-full min-w-48 rounded-full border border-border bg-card px-5 text-foreground"
-            >
-              <option value="all">All categories</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative min-w-0">
+              <select
+                aria-label="Filter by category"
+                value={cat}
+                onChange={(e) => filters.setCategory(e.target.value)}
+                className="h-14 w-full min-w-0 appearance-none truncate rounded-full border border-border bg-card pl-3 pr-10 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring sm:w-auto sm:min-w-48 sm:pl-6 sm:pr-12 sm:text-lg"
+              >
+                <option value="all">All categories</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground sm:right-6"
+              />
+            </div>
           </div>
           <div
             className="mt-4 flex gap-2 overflow-x-auto pb-2"
@@ -172,22 +181,40 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
           </div>
 
           <div
-            className="mt-7 flex gap-2 overflow-x-auto pb-2"
+            className="mt-7 flex gap-3 overflow-x-auto px-1 pt-3 pb-3"
             role="group"
             aria-label="Filter by category"
           >
             {[{ id: "all" as const, label: "All" }, ...categories].map(
-              (category) => (
-                <Button
-                  variant="ghost"
-                  key={category.id}
-                  aria-pressed={cat === category.id}
-                  onClick={() => filters.setCategory(category.id)}
-                  className={`h-auto shrink-0 rounded-full border-2 px-5 py-3 text-lg font-medium shadow-none hover:bg-transparent ${cat === category.id ? "border-primary text-primary hover:text-primary" : "border-transparent text-muted-foreground hover:text-primary"}`}
-                >
-                  {category.label}
-                </Button>
-              ),
+              (category) => {
+                const colors = categoryPillColor(category.id);
+                const active = cat === category.id;
+                return (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    key={category.id}
+                    aria-pressed={active}
+                    onClick={() => filters.setCategory(category.id)}
+                    style={{
+                      backgroundColor: active ? colors.selected : colors.fill,
+                      color: active ? "#ffffff" : "#000000",
+                      boxShadow: active
+                        ? `0 0 0 2px ${colors.fill}, 0 3px 10px ${colors.fill}66`
+                        : "none",
+                    }}
+                    className={`h-14 shrink-0 gap-0 rounded-full px-6 text-lg font-semibold transition-[background-color,color,scale,translate,box-shadow] duration-200 ease-out motion-safe:active:scale-90 motion-reduce:transition-none ${active ? "motion-safe:-translate-y-0.5 motion-safe:scale-105" : ""}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`inline-flex shrink-0 items-center overflow-hidden transition-[width,margin,opacity] duration-200 motion-reduce:transition-none ${active ? "mr-2 w-4 opacity-100" : "w-0 opacity-0"}`}
+                    >
+                      <Check className="size-4 shrink-0" strokeWidth={3} />
+                    </span>
+                    {category.label}
+                  </Button>
+                );
+              },
             )}
           </div>
 

@@ -57,6 +57,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+  --color-cat-music: var(--cat-music);
+  --color-cat-food: var(--cat-food);
+  --color-cat-festivals: var(--cat-festivals);
+  --color-cat-family: var(--cat-family);
+  --color-cat-sports: var(--cat-sports);
+  --color-cat-arts: var(--cat-arts);
+  --color-cat-nightlife: var(--cat-nightlife);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --font-display: "Anton", Impact, sans-serif;
@@ -79,6 +86,14 @@
 
 :root {
   --radius: 0.25rem;
+  /* Category accents match the mobile discovery palette. */
+  --cat-music: oklch(0.7229 0.1406 21.14);
+  --cat-food: oklch(0.7684 0.1463 54.05);
+  --cat-festivals: oklch(0.8593 0.154 89.74);
+  --cat-family: oklch(0.808 0.1211 184.21);
+  --cat-sports: oklch(0.713 0.1385 259.53);
+  --cat-arts: oklch(0.6959 0.1465 281.15);
+  --cat-nightlife: oklch(0.7227 0.1738 351.1);
   --background: oklch(0.97 0.014 85);
   --foreground: oklch(0.2 0.01 60);
   --card: oklch(0.99 0.008 85);
@@ -117,31 +132,13 @@
   --sidebar-ring: oklch(0.43 0.16 27);
 }
 
-/* Dark discovery controls echo the reference while using Acadiana flag colors.
-   Repeat the scope on the calendar because popovers render outside the section. */
-.event-discovery {
-  --background: oklch(0.19 0.035 265);
-  --foreground: oklch(0.97 0.014 85);
-  --card: oklch(0.235 0.025 265);
-  --card-foreground: var(--foreground);
-  --popover: oklch(0.235 0.025 265);
-  --popover-foreground: var(--foreground);
-  --muted: oklch(0.29 0.035 265);
-  --muted-foreground: oklch(0.72 0.015 265);
-  --primary: var(--accent);
-  --primary-foreground: oklch(0.2 0.045 265);
-  --border: oklch(0.97 0.014 85 / 15%);
-  --input: var(--border);
-  --ring: var(--accent);
-}
-
 .event-calendar button {
   border-radius: 9999px;
 }
 .event-calendar .rdp-today:not([data-selected="true"]) {
   border-radius: 9999px;
-  background: color-mix(in oklab, var(--accent) 15%, transparent);
-  color: var(--accent);
+  background: color-mix(in oklab, var(--primary) 15%, transparent);
+  color: var(--primary);
 }
 
 @layer base {

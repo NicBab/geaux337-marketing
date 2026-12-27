@@ -10,6 +10,28 @@ export const CATEGORIES = [
   { id: "nightlife", label: "Nightlife", long: "Nightlife" },
 ];
 
+// Pill-specific colors remain vivid in both themes without changing event-card accents.
+const PILL_COLORS = [
+  { fill: "#ff4949", selected: "#a81414" }, // Red
+  { fill: "#ff8a00", selected: "#a24b00" }, // Orange
+  { fill: "#ffd500", selected: "#826100" }, // Yellow
+  { fill: "#22d65d", selected: "#13682e" }, // Green
+  { fill: "#38a0ff", selected: "#075bb5" }, // Blue
+  { fill: "#838bff", selected: "#3736a5" }, // Indigo
+  { fill: "#cb68ff", selected: "#7420b4" }, // Violet
+] as const;
+
+export function categoryPillColor(id: EventCategory) {
+  if (id === "all") return { fill: "#e3e7ee", selected: "#334155" };
+  const index = CATEGORIES.findIndex((category) => category.id === id);
+  // Custom categories pick a stable rainbow hue, independent of feed ordering.
+  const fallback = Array.from(id).reduce(
+    (hash, char) => (hash + (char.codePointAt(0) ?? 0)) % PILL_COLORS.length,
+    0,
+  );
+  return PILL_COLORS[index >= 0 ? index : fallback];
+}
+
 export function categoryLabel(id: string, label?: string) {
   return (
     label ??
@@ -21,38 +43,58 @@ export function categoryLabel(id: string, label?: string) {
 // Literal Tailwind classes per category so the build keeps them.
 const CATEGORY_STYLES: Record<
   string,
-  { text: string; bg: string; soft: string }
+  { text: string; bg: string; soft: string; hover: string }
 > = {
   music: {
     text: "text-cat-music",
     bg: "bg-cat-music",
+    hover: "hover:bg-cat-music",
     soft: "bg-cat-music/10",
   },
-  food: { text: "text-cat-food", bg: "bg-cat-food", soft: "bg-cat-food/10" },
+  food: {
+    text: "text-cat-food",
+    bg: "bg-cat-food",
+    hover: "hover:bg-cat-food",
+    soft: "bg-cat-food/10",
+  },
   festivals: {
     text: "text-cat-festivals",
     bg: "bg-cat-festivals",
+    hover: "hover:bg-cat-festivals",
     soft: "bg-cat-festivals/10",
   },
   family: {
     text: "text-cat-family",
     bg: "bg-cat-family",
+    hover: "hover:bg-cat-family",
     soft: "bg-cat-family/10",
   },
   sports: {
     text: "text-cat-sports",
     bg: "bg-cat-sports",
+    hover: "hover:bg-cat-sports",
     soft: "bg-cat-sports/10",
   },
-  arts: { text: "text-cat-arts", bg: "bg-cat-arts", soft: "bg-cat-arts/10" },
+  arts: {
+    text: "text-cat-arts",
+    bg: "bg-cat-arts",
+    hover: "hover:bg-cat-arts",
+    soft: "bg-cat-arts/10",
+  },
   nightlife: {
     text: "text-cat-nightlife",
     bg: "bg-cat-nightlife",
+    hover: "hover:bg-cat-nightlife",
     soft: "bg-cat-nightlife/10",
   },
 };
 
-const BRAND_STYLE = { text: "text-brand", bg: "bg-brand", soft: "bg-brand/10" };
+const BRAND_STYLE = {
+  text: "text-brand",
+  bg: "bg-brand",
+  hover: "hover:bg-brand",
+  soft: "bg-brand/10",
+};
 
 export function categoryStyle(id: EventCategory) {
   return Object.hasOwn(CATEGORY_STYLES, id) ? CATEGORY_STYLES[id] : BRAND_STYLE;
