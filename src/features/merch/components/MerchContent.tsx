@@ -4,6 +4,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { JoinBand } from "@/features/auth/components/JoinBand";
 import { img } from "@/config/site-images";
 import { merchItems } from "../merch-catalog";
+
 export function MerchContent() {
   return (
     <>
@@ -11,7 +12,7 @@ export function MerchContent() {
         eyebrow="Merchandise"
         title="Rep the 337."
         intro="Goods made for porch nights and festival days."
-        image={img.merch}
+        image="/images/merch/geaux337BlackT.png"
       />
       <section className="mx-auto max-w-7xl px-5 py-20">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr]">

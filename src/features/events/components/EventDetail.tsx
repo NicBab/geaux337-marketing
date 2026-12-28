@@ -1,4 +1,5 @@
 "use client";
+import { EventAdmissionBadges, EventStatusBadge } from "./EventBadges";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -11,12 +12,7 @@ import {
 import { MarketingImage } from "@/components/ui/MarketingImage";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Button } from "@/components/ui/Button";
-import {
-  formatShortDay,
-  formatTime,
-  priceLabel,
-  eventPhase,
-} from "@/lib/dates";
+import { scheduleDateLabel, formatTime, eventPhase } from "@/lib/dates";
 import { categoryLabel } from "../event-categories";
 import type { EventRecord } from "../events.types";
 import { useEventCatalog } from "../hooks/useEventCatalog";
@@ -65,9 +61,9 @@ export function EventDetail({ event }: { event: EventRecord }) {
             <ArrowLeft className="size-4" /> More {category.toLowerCase()}{" "}
             events
           </Link>
-          <Eyebrow className="mt-6 text-primary">
+          <Eyebrow className="mt-6 flex flex-wrap items-center gap-2 text-primary">
             {category} · {event.city}
-            {phase === "passed" ? " · Passed" : ""}
+            <EventStatusBadge event={event} now={now} />
           </Eyebrow>
           <div className="mt-3 flex items-start justify-between gap-4">
             <h1 className="min-w-0 flex-1 break-words font-display text-4xl leading-tight uppercase md:text-5xl">
@@ -86,20 +82,34 @@ export function EventDetail({ event }: { event: EventRecord }) {
               {
                 icon: CalendarDays,
                 label: "Date",
-                value: formatShortDay(event.start_time),
+                value: scheduleDateLabel(event),
               },
               {
                 icon: Clock,
                 label: "Time",
-                value:
+                value: event.schedule?.length ? (
+                  <ul className="space-y-1">
+                    {event.schedule.map((slot) => (
+                      <li key={slot.startsAt}>
+                        {scheduleDateLabel({ start_time: slot.startsAt })}:{" "}
+                        {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
                   formatTime(event.start_time) +
-                  (event.end_time ? ` – ${formatTime(event.end_time)}` : ""),
+                  (event.end_time ? ` – ${formatTime(event.end_time)}` : "")
+                ),
               },
               { icon: MapPin, label: "Location", value: location },
               {
                 icon: Ticket,
                 label: "Admission",
-                value: priceLabel(event.price),
+                value: (
+                  <span className="inline-flex flex-wrap items-center gap-2">
+                    <EventAdmissionBadges event={event} />
+                  </span>
+                ),
               },
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex items-start gap-4 py-5">

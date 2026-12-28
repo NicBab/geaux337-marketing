@@ -1,7 +1,12 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { format, isValid, parseISO } from "date-fns";
-import { eventPhase, rangeForDate, rangeForQuick } from "@/lib/dates";
+import {
+  eventPhase,
+  rangeForDate,
+  rangeForQuick,
+  scheduleOverlaps,
+} from "@/lib/dates";
 import type {
   CategoryFilter,
   CategoryOption,
@@ -34,10 +39,7 @@ export function filterDiscovery(
     const phase = eventPhase(event, now);
     if (phase === "archived") return false;
     const start = Date.parse(event.start_time);
-    const end = Date.parse(event.end_time ?? event.start_time);
-    const inRange =
-      start < range.end.getTime() &&
-      (start >= range.start.getTime() || end > range.start.getTime());
+    const inRange = scheduleOverlaps(event, range);
     const grace =
       !date &&
       (period === "today" || !datePresets.some((p) => p.id === period)) &&

@@ -14,7 +14,7 @@ export default function Page() {
         eyebrow="Contact"
         title="Holler at us."
         intro="Questions, partnerships, press or just a good event tip."
-        image={img.nightlife}
+        image="/images/merch/geaux337PromoCard.png"
       />
       <ContactContent />
       <JoinBand />

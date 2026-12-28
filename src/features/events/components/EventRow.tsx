@@ -1,11 +1,12 @@
 "use client";
+import { EventAdmissionBadges, EventStatusBadge } from "./EventBadges";
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import {
   formatTime,
+  scheduleDateLabel,
   formatMonthDay,
   formatWeekday,
-  priceLabel,
   eventPhase,
 } from "@/lib/dates";
 import { categoryLabel } from "../event-categories";
@@ -49,10 +50,10 @@ export function EventRow({
         />
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-semibold tracking-widest text-primary uppercase">
+        <p className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-widest text-primary uppercase">
           {categoryLabel(event.category, event.categoryLabel)}
           {promoted ? " · Featured" : ""}
-          {phase === "passed" ? " · Passed" : ""}
+          <EventStatusBadge event={event} now={now} />
         </p>
         <h3
           className={`font-display leading-tight uppercase break-words ${promoted ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl"}`}
@@ -63,13 +64,18 @@ export function EventRow({
         </h3>
         <p className="mt-1 flex items-start gap-1 text-sm text-muted-foreground">
           <MapPin className="size-3.5 shrink-0" />
-          {event.venue_name}, {event.city} · {formatTime(event.start_time)}
+          {event.venue_name}, {event.city} ·{" "}
+          {event.schedule && event.schedule.length > 1
+            ? scheduleDateLabel(event)
+            : formatTime(event.start_time)}
         </p>
-        <p className="mt-1 text-sm md:hidden">{priceLabel(event.price)}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 md:hidden">
+          <EventAdmissionBadges event={event} />
+        </div>
       </div>
-      <p className="hidden font-serif text-xl italic md:block">
-        {priceLabel(event.price)}
-      </p>
+      <div className="hidden flex-wrap items-center gap-1.5 md:flex">
+        <EventAdmissionBadges event={event} />
+      </div>
       <div className="flex flex-col items-center gap-2 sm:flex-row">
         <FavoriteButton
           active={ids.has(event.id)}

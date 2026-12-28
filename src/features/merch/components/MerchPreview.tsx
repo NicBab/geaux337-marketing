@@ -3,6 +3,7 @@ import { MarketingImage } from "@/components/ui/MarketingImage";
 import { img } from "@/config/site-images";
 import { TextLink } from "@/components/ui/TextLink";
 import { merchItems } from "@/features/merch/merch-catalog";
+import { geaux337ApparelV1 } from "../../../../public/images/merch/geaux337ApparelV1.png";
 
 export function MerchPreview() {
   return (
@@ -36,7 +37,7 @@ export function MerchPreview() {
           </div>
         </div>
         <MarketingImage
-          src={img.merch}
+          src="/images/merch/geaux337ApparelV1.png"
           alt="Geaux337 charcoal tee with amber 337 print, trucker cap and enamel mug"
           loading="lazy"
           className="aspect-[4/3] w-full rounded-xl object-cover"
