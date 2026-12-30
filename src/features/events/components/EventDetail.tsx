@@ -1,4 +1,5 @@
 "use client";
+import { ClaimEventPanel } from "@/features/event-claims/components/ClaimEventPanel";
 import { EventAdmissionBadges, EventStatusBadge } from "./EventBadges";
 import Link from "next/link";
 import {
@@ -159,6 +160,9 @@ export function EventDetail({ event }: { event: EventRecord }) {
                 </a>
               </Button>
             )
+          )}
+          {event.claimable && phase !== "passed" && (
+            <ClaimEventPanel eventId={event.id} />
           )}
           {event.website_url && (
             <Button asChild variant="outline" className="mt-4 ml-2">

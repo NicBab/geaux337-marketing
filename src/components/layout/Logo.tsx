@@ -1,7 +1,7 @@
 import Image from "next/image";
 export function Logo({
   className = "",
-  src = "/favicon.png",
+  src = "/marketing/acadiana-transparent-logo.png",
 }: {
   className?: string;
   src?: string;
@@ -12,10 +12,10 @@ export function Logo({
     >
       <Image
         src={src}
-        width={64}
-        height={64}
+        width={256}
+        height={256}
         alt=""
-        className="size-[1.8em] shrink-0"
+        className="size-[1.8em] shrink-0 object-contain"
       />
       <span>
         Geaux<span className="text-accent">337</span>

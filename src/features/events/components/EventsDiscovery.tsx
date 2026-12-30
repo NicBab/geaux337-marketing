@@ -1,6 +1,14 @@
 "use client";
 import Link from "next/link";
-import { CalendarDays, Check, ChevronDown, Search, X } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  ChevronDown,
+  List,
+  Map,
+  Search,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Calendar } from "@/components/ui/Calendar";
@@ -36,39 +44,42 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
   return (
     <>
       <section className="bg-background text-foreground">
-        <div className="mx-auto max-w-7xl px-5 py-10 md:py-14">
-          <div role="search" className="relative md:max-w-[92%]">
-            <label htmlFor="event-search" className="sr-only">
-              Search events, venues, and more
-            </label>
-            <Search
-              className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden
-            />
-            <Input
-              id="event-search"
-              type="search"
-              value={q}
-              onChange={(event) => filters.setQuery(event.target.value)}
-              placeholder="Search events, venues, and more"
-              autoComplete="off"
-              className="h-12 rounded-full border-border bg-card pr-12 pl-13 text-base shadow-sm placeholder:text-muted-foreground focus-visible:ring-2 [&::-webkit-search-cancel-button]:hidden"
-            />
-            {q && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => filters.setQuery("")}
-                aria-label="Clear search"
-                className="absolute top-1/2 right-3 size-9 -translate-y-1/2 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <X className="size-4" />
-              </Button>
-            )}
-          </div>
+        <div className="mx-auto max-w-7xl px-5 py-5 md:py-7">
+          <div className="grid grid-cols-2 items-center gap-2.5 sm:grid-cols-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(9rem,auto)_minmax(9rem,auto)_minmax(8rem,auto)_auto]">
+            <div
+              role="search"
+              className="relative col-span-2 min-w-0 sm:col-span-4 lg:col-span-1"
+            >
+              <label htmlFor="event-search" className="sr-only">
+                Search events, venues, and more
+              </label>
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                id="event-search"
+                type="search"
+                value={q}
+                onChange={(event) => filters.setQuery(event.target.value)}
+                placeholder="Search events, venues, and more"
+                autoComplete="off"
+                className="h-10 rounded-full border-border bg-card pr-10 pl-9 text-sm shadow-none md:h-9 placeholder:text-muted-foreground focus-visible:ring-2 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {q && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => filters.setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-1.5 size-7 -translate-y-1/2 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="size-4" />
+                </Button>
+              )}
+            </div>
 
-          <div className="mt-6 grid grid-cols-2 items-center gap-3 sm:flex sm:flex-wrap">
             <Popover
               open={calendarOpen}
               onOpenChange={(value) => {
@@ -81,9 +92,9 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
                   variant="outline"
                   aria-label="Choose event date"
                   aria-expanded={calendarOpen}
-                  className="h-14 min-w-0 w-full justify-between gap-1.5 rounded-full border-border bg-card px-3 text-sm font-semibold shadow-none hover:bg-muted hover:text-foreground sm:w-auto sm:gap-2 sm:px-6 sm:text-lg"
+                  className="h-10 w-full min-w-0 justify-between gap-2 rounded-full border-border bg-card px-3 text-sm font-medium shadow-none hover:bg-muted hover:text-foreground md:h-9"
                 >
-                  <CalendarDays className="size-5 text-primary sm:mr-1 sm:size-6" />
+                  <CalendarDays className="size-4 text-primary" />
                   <span className="min-w-0 truncate">
                     {selectedDate
                       ? dateButtonLabel("custom", range.start, range.end)
@@ -93,14 +104,14 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
                   </span>
                   <ChevronDown
                     aria-hidden="true"
-                    className="size-5 text-muted-foreground sm:ml-2"
+                    className="size-4 text-muted-foreground"
                   />
                 </Button>
               </PopoverTrigger>
               <PopoverContent
-                className="w-auto max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-3xl border-border bg-popover p-2 text-popover-foreground shadow-2xl"
+                className="w-auto max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-xl border-border bg-popover p-2 text-popover-foreground shadow-2xl"
                 align="start"
-                sideOffset={12}
+                sideOffset={6}
               >
                 {custom ? (
                   <DateRangeFields
@@ -147,7 +158,7 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
                 aria-label="Filter by category"
                 value={cat}
                 onChange={(e) => filters.setCategory(e.target.value)}
-                className="h-14 w-full min-w-0 appearance-none truncate rounded-full border border-border bg-card pl-3 pr-10 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring sm:w-auto sm:min-w-48 sm:pl-6 sm:pr-12 sm:text-lg"
+                className="h-10 w-full min-w-0 appearance-none truncate rounded-full border border-border bg-card pr-8 pl-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring md:h-9"
               >
                 <option value="all">All categories</option>
                 {categories.map((c) => (
@@ -158,93 +169,107 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
               </select>
               <ChevronDown
                 aria-hidden="true"
-                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground sm:right-6"
+                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               />
             </div>
-          </div>
-          <div
-            className="mt-4 flex gap-2 overflow-x-auto pb-2"
-            role="group"
-            aria-label="Filter by day or time"
-          >
-            {datePresets.map((preset) => (
-              <Button
-                key={preset.id}
-                variant="outline"
-                aria-pressed={when === preset.id}
-                onClick={() => filters.choosePreset(preset.id)}
-                className={`h-14 shrink-0 rounded-full px-6 text-lg font-semibold shadow-none ${when === preset.id ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-              >
-                {preset.label}
-              </Button>
-            ))}
-          </div>
-
-          <div
-            className="mt-7 flex gap-3 overflow-x-auto px-1 pt-3 pb-3"
-            role="group"
-            aria-label="Filter by category"
-          >
-            {[{ id: "all" as const, label: "All" }, ...categories].map(
-              (category) => {
-                const colors = categoryPillColor(category.id);
-                const active = cat === category.id;
-                return (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    key={category.id}
-                    aria-pressed={active}
-                    onClick={() => filters.setCategory(category.id)}
-                    style={{
-                      backgroundColor: active ? colors.selected : colors.fill,
-                      color: active ? "#ffffff" : "#000000",
-                      boxShadow: active
-                        ? `0 0 0 2px ${colors.fill}, 0 3px 10px ${colors.fill}66`
-                        : "none",
-                    }}
-                    className={`h-14 shrink-0 gap-0 rounded-full px-6 text-lg font-semibold transition-[background-color,color,scale,translate,box-shadow] duration-200 ease-out motion-safe:active:scale-90 motion-reduce:transition-none ${active ? "motion-safe:-translate-y-0.5 motion-safe:scale-105" : ""}`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`inline-flex shrink-0 items-center overflow-hidden transition-[width,margin,opacity] duration-200 motion-reduce:transition-none ${active ? "mr-2 w-4 opacity-100" : "w-0 opacity-0"}`}
-                    >
-                      <Check className="size-4 shrink-0" strokeWidth={3} />
-                    </span>
-                    {category.label}
-                  </Button>
-                );
-              },
-            )}
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <label className="flex items-center gap-2 text-sm">
-              City{" "}
+            <div className="relative min-w-0">
               <select
+                aria-label="Filter by city"
                 value={filters.city}
                 onChange={(e) => filters.setCity(e.target.value)}
-                className="rounded-full border border-border bg-card px-4 py-2"
+                className="h-10 w-full min-w-0 appearance-none truncate rounded-full border border-border bg-card pr-8 pl-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring md:h-9"
               >
                 <option value="">All cities</option>
                 {filters.cities.map((city) => (
                   <option key={city}>{city}</option>
                 ))}
               </select>
-            </label>
-            <Link
-              href={
-                (mapMode ? "/events" : "/map") +
-                (filters.filterQuery ? "?" + filters.filterQuery : "")
-              }
-              className="rounded-full border border-border px-5 py-3 font-semibold text-primary"
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+            </div>
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 w-full rounded-full border-border bg-card px-3 text-sm font-medium text-primary shadow-none hover:bg-muted hover:text-primary md:h-9"
             >
-              {mapMode ? "View list" : "View map"}
-            </Link>
+              <Link
+                href={
+                  (mapMode ? "/events" : "/map") +
+                  (filters.filterQuery ? "?" + filters.filterQuery : "")
+                }
+              >
+                {mapMode ? (
+                  <List aria-hidden="true" />
+                ) : (
+                  <Map aria-hidden="true" />
+                )}
+                {mapMode ? "View list" : "View map"}
+              </Link>
+            </Button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border pb-3">
+            <div
+              className="flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-border bg-card p-0.5 sm:rounded-full"
+              role="group"
+              aria-label="Filter by day or time"
+            >
+              {datePresets.map((preset) => (
+                <Button
+                  key={preset.id}
+                  variant="outline"
+                  type="button"
+                  aria-pressed={when === preset.id}
+                  onClick={() => filters.choosePreset(preset.id)}
+                  className={`h-8 shrink-0 rounded-full border-transparent px-2.5 text-xs font-medium shadow-none ${when === preset.id ? "bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary" : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                >
+                  {preset.label}
+                </Button>
+              ))}
+            </div>
+
+            <div
+              className="flex min-w-0 flex-wrap items-center gap-2 px-1 py-1"
+              role="group"
+              aria-label="Filter by category"
+            >
+              {[{ id: "all" as const, label: "All" }, ...categories].map(
+                (category) => {
+                  const colors = categoryPillColor(category.id);
+                  const active = cat === category.id;
+                  return (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      key={category.id}
+                      aria-pressed={active}
+                      onClick={() => filters.setCategory(category.id)}
+                      style={{
+                        backgroundColor: active ? colors.selected : colors.fill,
+                        color: active ? "#ffffff" : "#000000",
+                        boxShadow: active
+                          ? `0 0 0 2px ${colors.fill}, 0 3px 8px ${colors.fill}40`
+                          : "none",
+                      }}
+                      className={`h-9 shrink-0 gap-0 rounded-full px-4 text-[13px] font-semibold transition-[background-color,color,scale,box-shadow] duration-200 ease-out motion-safe:active:scale-90 motion-reduce:transition-none ${active ? "motion-safe:scale-105" : ""}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex shrink-0 items-center overflow-hidden transition-[width,margin,opacity] duration-200 motion-reduce:transition-none ${active ? "mr-2 w-4 opacity-100" : "w-0 opacity-0"}`}
+                      >
+                        <Check className="size-4 shrink-0" strokeWidth={3} />
+                      </span>
+                      {category.label}
+                    </Button>
+                  );
+                },
+              )}
+            </div>
           </div>
           {!unavailable && (
             <p
-              className="mt-8 text-sm text-muted-foreground"
+              className="mt-3 text-xs text-muted-foreground"
               aria-live="polite"
             >
               {list.length} {list.length === 1 ? "listing" : "listings"}

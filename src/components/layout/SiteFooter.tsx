@@ -35,7 +35,7 @@ export function SiteFooter({ logoSrc }: { logoSrc: string }) {
       <div className="mx-auto max-w-7xl px-5 pt-20 pb-10">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <Logo src={logoSrc} className="text-5xl" />
+            <Logo src={logoSrc} className="text-3xl sm:text-4xl xl:text-5xl" />
             <p className="mt-4 max-w-sm font-serif text-xl italic opacity-80">
               Good times start here.
             </p>
@@ -65,7 +65,6 @@ export function SiteFooter({ logoSrc }: { logoSrc: string }) {
           ))}
         </div>
         <div className="mt-16 flex flex-col gap-4 border-t border-ink-foreground/10 pt-6 text-xs opacity-60 sm:flex-row sm:justify-between">
-          <p>© 2026 Novaris Technologies</p>
           <p>© 2026 Geaux337. Made with pride in the 337.</p>
           <Link href="/contact" className="hover:underline">
             Questions? Get in touch <span aria-hidden>↗</span>

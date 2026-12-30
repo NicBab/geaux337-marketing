@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { HeaderAccount } from "@/features/auth/components/HeaderAccount";
 import { Button } from "@/components/ui/Button";
+import { MerchCartLink } from "@/features/merch/components/MerchCartLink";
 const nav = [
   { to: "/events", label: "Explore Events" },
   { to: "/organizers", label: "Organizers" },
@@ -47,18 +48,22 @@ export function SiteHeader({ logoSrc }: { logoSrc: string }) {
           ))}
         </nav>
         <div className="hidden shrink-0 items-center gap-3 xl:flex">
+          <MerchCartLink onClick={() => setOpen(false)} />
           <HeaderAccount />
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="xl:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </Button>
+        <div className="flex items-center gap-1 xl:hidden">
+          <MerchCartLink onClick={() => setOpen(false)} />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="xl:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </Button>
+        </div>
       </div>
       {open && (
         <nav
