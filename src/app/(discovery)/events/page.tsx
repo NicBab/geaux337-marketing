@@ -1,7 +1,7 @@
 import { PageHero } from "@/components/ui/PageHero";
 import { EventsDiscovery } from "@/features/events/components/EventsDiscovery";
 import { JoinBand } from "@/features/auth/components/JoinBand";
-import { img } from "@/config/site-images";
+import { heroImages } from "@/config/site-images";
 export const metadata = {
   title: "Explore Events in Lafayette & Acadiana",
   description:
@@ -20,7 +20,7 @@ export default function Page() {
           </>
         }
         intro="Live music, markets, festival days and nights out — find your kind of good time across the 337."
-        image={img.festival}
+        image={heroImages.events}
       />
       <EventsDiscovery />
       <JoinBand title="Never miss a show again." />

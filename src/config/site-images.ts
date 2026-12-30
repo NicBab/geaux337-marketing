@@ -21,3 +21,12 @@ export const img = {
   merch: localImage("merch.jpg"),
   market: localImage("market.jpg"),
 };
+
+export const heroImages = {
+  home: "/images/heroes/downtown-rising-dumpstaphunk-sept2026.webp",
+  events: "/images/heroes/festival-main-stage.webp",
+  organizers: "/images/heroes/village-beats-oct2026.webp",
+  partners: "/images/heroes/festival-acadien-2026.webp",
+  about: "/images/heroes/lake-martin-cypress-sunset-oct2026.webp",
+  contact: "/images/heroes/geaux337-avatar.webp",
+};

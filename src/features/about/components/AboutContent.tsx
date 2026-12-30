@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PageHero } from "@/components/ui/PageHero";
 import { JoinBand } from "@/features/auth/components/JoinBand";
-import { img } from "@/config/site-images";
+import { heroImages } from "@/config/site-images";
 export function AboutContent() {
   return (
     <>
@@ -11,7 +11,7 @@ export function AboutContent() {
         eyebrow="About"
         title="Made in the 337."
         intro="We exist to get Acadiana out of the house and into the good stuff."
-        image={img.music}
+        image={heroImages.about}
       />
       <section className="mx-auto max-w-7xl px-5 py-20">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">

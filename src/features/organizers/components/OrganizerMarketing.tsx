@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PageHero } from "@/components/ui/PageHero";
 import { JoinBand } from "@/features/auth/components/JoinBand";
-import { img } from "@/config/site-images";
+import { heroImages } from "@/config/site-images";
 export function OrganizerMarketing() {
   return (
     <>
@@ -11,7 +11,7 @@ export function OrganizerMarketing() {
         eyebrow="Event organizers"
         title="Fill the room."
         intro="For the venues, promoters and community builders behind Acadiana’s good times."
-        image={img.festival}
+        image={heroImages.organizers}
       />
       <section className="mx-auto max-w-7xl px-5 py-20">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr]">

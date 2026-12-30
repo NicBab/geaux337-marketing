@@ -1,6 +1,6 @@
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { MarketingImage } from "@/components/ui/MarketingImage";
-import { img } from "@/config/site-images";
+import { heroImages } from "@/config/site-images";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -8,8 +8,8 @@ export function HomeHero() {
   return (
     <section className="relative flex min-h-[92svh] items-end overflow-hidden bg-ink text-ink-foreground">
       <MarketingImage
-        src={img.hero}
-        alt="Crowd dancing to a zydeco band at a night festival in downtown Lafayette"
+        src={heroImages.home}
+        alt="Downtown Rising live music in Lafayette"
         fetchPriority="high"
         className="animate-kenburns absolute inset-0 size-full object-cover"
       />
