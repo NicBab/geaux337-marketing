@@ -1,13 +1,36 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { EventRecord } from "../events.types";
 import { PromotedEventCard } from "./PromotedEventCard";
 
 function PromotedEventCarouselContent({ events }: { events: EventRecord[] }) {
-  const [viewportRef, api] = useEmblaCarousel({ align: "start", loop: false });
+  const sectionRef = useRef<HTMLElement>(null);
+  const [rowWidth, setRowWidth] = useState<number>();
+  const [viewportRef, api] = useEmblaCarousel({
+    align: "start",
+    loop: false,
+    containScroll: "keepSnaps",
+  });
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    function measure(width: number) {
+      const count = Math.max(1, Math.floor((width + 12) / 352));
+      setRowWidth(Math.min(width, count * 352 - 12));
+    }
+
+    measure(section.clientWidth);
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) measure(entry.contentRect.width);
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
   const [selected, setSelected] = useState(0);
   const [thumbsRef, thumbsApi] = useEmblaCarousel({
     align: "start",
@@ -32,15 +55,17 @@ function PromotedEventCarouselContent({ events }: { events: EventRecord[] }) {
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Promoted events"
       aria-roledescription="carousel"
-      className="mt-4 min-w-0 max-w-[480px] sm:max-w-[340px]"
+      className="mt-4 w-full min-w-0"
     >
       <div
         ref={events.length > 1 ? viewportRef : undefined}
         className="overflow-hidden"
+        style={{ width: rowWidth, maxWidth: "100%" }}
       >
-        <ul className="flex touch-pan-y gap-3 [&>li]:min-w-0 [&>li]:shrink-0 [&>li]:basis-full">
+        <ul className="flex touch-pan-y gap-3 [&>li]:min-w-0 [&>li]:shrink-0 [&>li]:basis-[min(100%,340px)]">
           {events.map((event) => (
             <PromotedEventCard key={event.id} event={event} />
           ))}
