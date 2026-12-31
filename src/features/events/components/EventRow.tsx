@@ -3,8 +3,7 @@ import { EventAdmissionBadges, EventStatusBadge } from "./EventBadges";
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import {
-  formatTime,
-  scheduleDateLabel,
+  scheduleListingLabel,
   formatMonthDay,
   formatWeekday,
   eventPhase,
@@ -64,10 +63,7 @@ export function EventRow({
         </h3>
         <p className="mt-1 flex items-start gap-1 text-sm text-muted-foreground">
           <MapPin className="size-3.5 shrink-0" />
-          {event.venue_name}, {event.city} ·{" "}
-          {event.schedule && event.schedule.length > 1
-            ? scheduleDateLabel(event)
-            : formatTime(event.start_time)}
+          {event.venue_name}, {event.city} · {scheduleListingLabel(event)}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 md:hidden">
           <EventAdmissionBadges event={event} />

@@ -13,7 +13,12 @@ import {
 import { MarketingImage } from "@/components/ui/MarketingImage";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Button } from "@/components/ui/Button";
-import { scheduleDateLabel, formatTime, eventPhase } from "@/lib/dates";
+import {
+  scheduleDateLabel,
+  scheduleHasMultipleDays,
+  formatTime,
+  eventPhase,
+} from "@/lib/dates";
 import { categoryLabel } from "../event-categories";
 import type { EventRecord } from "../events.types";
 import { useEventCatalog } from "../hooks/useEventCatalog";
@@ -92,7 +97,9 @@ export function EventDetail({ event }: { event: EventRecord }) {
                   <ul className="space-y-1">
                     {event.schedule.map((slot) => (
                       <li key={slot.startsAt}>
-                        {scheduleDateLabel({ start_time: slot.startsAt })}:{" "}
+                        {scheduleHasMultipleDays(event) &&
+                          scheduleDateLabel({ start_time: slot.startsAt }) +
+                            ": "}
                         {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
                       </li>
                     ))}
