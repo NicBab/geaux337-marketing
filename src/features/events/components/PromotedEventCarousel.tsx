@@ -1,128 +1,75 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import AutoScroll from "embla-carousel-auto-scroll";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
+import { MediaImage } from "@/components/ui/MediaImage";
 import type { EventRecord } from "../events.types";
 import { PromotedEventCard } from "./PromotedEventCard";
 
 function PromotedEventCarouselContent({ events }: { events: EventRecord[] }) {
-  const [paused, setPaused] = useState(false);
-  const plugins = useMemo(
-    () => [
-      AutoScroll({
-        playOnInit: false,
-        speed: 0.65,
-        startDelay: 2800,
-        stopOnInteraction: false,
-        stopOnMouseEnter: true,
-        stopOnFocusIn: true,
-      }),
-    ],
-    [],
-  );
-  const [viewportRef, api] = useEmblaCarousel(
-    { align: "start", loop: true, dragFree: true },
-    plugins,
-  );
-  const subscribe = useCallback(
-    (notify: () => void) => {
-      api?.on("reInit", notify).on("resize", notify);
-      return () => {
-        api?.off("reInit", notify).off("resize", notify);
-      };
-    },
-    [api],
-  );
-  const getScrollable = useCallback(
-    () => (api?.scrollSnapList().length ?? 0) > 1,
-    [api],
-  );
-  const scrollable = useSyncExternalStore(
-    subscribe,
-    getScrollable,
-    () => false,
-  );
+  const [viewportRef, api] = useEmblaCarousel({ align: "start", loop: false });
+  const [selected, setSelected] = useState(0);
+  const [thumbsRef, thumbsApi] = useEmblaCarousel({
+    align: "start",
+    containScroll: "keepSnaps",
+    dragFree: true,
+  });
 
   useEffect(() => {
-    if (!api || !scrollable || events.length < 2) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function syncPlayback() {
-      if (!api || api.scrollSnapList().length < 2) return;
-      const autoScroll = api.plugins().autoScroll;
-      if (!autoScroll) return;
-      if (paused || motion.matches) autoScroll.stop();
-      else autoScroll.play();
+    if (!api) return;
+    function syncSelection() {
+      if (!api) return;
+      const index = api.selectedScrollSnap();
+      setSelected(index);
+      thumbsApi?.scrollTo(index);
     }
-    syncPlayback();
-    api.on("reInit", syncPlayback);
-    motion.addEventListener("change", syncPlayback);
+    syncSelection();
+    api.on("select", syncSelection).on("reInit", syncSelection);
     return () => {
-      api.off("reInit", syncPlayback);
-      motion.removeEventListener("change", syncPlayback);
+      api.off("select", syncSelection).off("reInit", syncSelection);
     };
-  }, [api, events.length, paused, scrollable]);
-
-  function move(direction: "previous" | "next") {
-    if (!api || !scrollable || events.length < 2) return;
-    if (direction === "previous") api.scrollPrev();
-    else api.scrollNext();
-  }
-
-  const controlClass =
-    "inline-flex size-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  }, [api, thumbsApi]);
 
   return (
     <section
       aria-label="Promoted events"
       aria-roledescription="carousel"
-      className="mt-4 min-w-0 max-w-[480px] sm:max-w-[704px] lg:max-w-[1056px]"
+      className="mt-4 min-w-0 max-w-[480px] sm:max-w-[340px]"
     >
       <div
         ref={events.length > 1 ? viewportRef : undefined}
         className="overflow-hidden"
       >
-        <ul className="flex touch-pan-y [&>li]:min-w-0 [&>li]:shrink-0 [&>li]:basis-full [&>li]:mr-3 sm:[&>li]:basis-[calc(50%_-_12px)] lg:[&>li]:basis-[calc(33.333333%_-_12px)]">
+        <ul className="flex touch-pan-y gap-3 [&>li]:min-w-0 [&>li]:shrink-0 [&>li]:basis-full">
           {events.map((event) => (
             <PromotedEventCard key={event.id} event={event} />
           ))}
         </ul>
       </div>
-      {scrollable && (
-        <div className="mt-2 flex items-center justify-end gap-1.5">
-          <button
-            type="button"
-            className={controlClass}
-            aria-label="Previous promoted event"
-            onClick={() => move("previous")}
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-          <button
-            type="button"
-            className={controlClass + " motion-reduce:hidden"}
-            aria-label={
-              paused
-                ? "Resume promoted events auto scroll"
-                : "Pause promoted events auto scroll"
-            }
-            onClick={() => setPaused((value) => !value)}
-          >
-            {paused ? (
-              <Play className="size-3.5" />
-            ) : (
-              <Pause className="size-3.5" />
-            )}
-          </button>
-          <button
-            type="button"
-            className={controlClass}
-            aria-label="Next promoted event"
-            onClick={() => move("next")}
-          >
-            <ChevronRight className="size-4" />
-          </button>
+      {events.length > 1 && (
+        <div ref={thumbsRef} className="mt-2 overflow-hidden">
+          <div className="flex touch-pan-y gap-2">
+            {events.map((event, index) => (
+              <button
+                key={event.id}
+                type="button"
+                aria-label={`Show ${event.title}`}
+                aria-current={selected === index ? "true" : undefined}
+                onClick={() => api?.scrollTo(index)}
+                className={`relative aspect-video w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  selected === index
+                    ? "border-brand"
+                    : "border-transparent opacity-60 hover:opacity-100"
+                }`}
+              >
+                <MediaImage
+                  src={event.image_url}
+                  alt=""
+                  className="block h-full w-full"
+                />
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </section>
@@ -132,7 +79,7 @@ function PromotedEventCarouselContent({ events }: { events: EventRecord[] }) {
 export function PromotedEventCarousel(props: { events: EventRecord[] }) {
   return (
     <PromotedEventCarouselContent
-      key={props.events.length > 1 ? "multiple" : "single"}
+      key={JSON.stringify(props.events.map((event) => event.id))}
       {...props}
     />
   );
