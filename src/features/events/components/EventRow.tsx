@@ -14,22 +14,14 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import FavoriteButton from "./FavoriteButton";
 import { useEventCatalog } from "../hooks/useEventCatalog";
 
-export function EventRow({
-  event,
-  promoted = false,
-}: {
-  event: EventRecord;
-  promoted?: boolean;
-}) {
+export function EventRow({ event }: { event: EventRecord }) {
   const { now, ids, toggle } = useEventCatalog();
   const phase = eventPhase(event, now);
   if (phase === "archived") return null;
   const [month, day] = formatMonthDay(event.start_time).split(" ");
   const href = "/events/" + event.id;
   return (
-    <li
-      className={`group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-5 md:gap-5 ${promoted ? "mb-4 rounded-2xl border border-accent/70 bg-card p-5 md:grid-cols-[90px_240px_minmax(0,1fr)_100px_auto]" : "md:grid-cols-[75px_140px_minmax(0,1fr)_100px_auto]"}`}
-    >
+    <li className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-5 md:gap-5 md:grid-cols-[75px_140px_minmax(0,1fr)_100px_auto]">
       <div className="text-center leading-none">
         <span className="block text-xs font-semibold tracking-widest text-primary uppercase">
           {formatWeekday(event.start_time).slice(0, 3)}
@@ -39,9 +31,7 @@ export function EventRow({
           {month}
         </span>
       </div>
-      <div
-        className={`hidden overflow-hidden rounded-xl md:block ${promoted ? "h-36" : "h-20"}`}
-      >
+      <div className="hidden h-20 overflow-hidden rounded-xl md:block">
         <MediaImage
           src={event.image_thumbnail_url ?? event.image_url}
           alt={event.title}
@@ -51,12 +41,9 @@ export function EventRow({
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-widest text-primary uppercase">
           {categoryLabel(event.category, event.categoryLabel)}
-          {promoted ? " · Featured" : ""}
           <EventStatusBadge event={event} now={now} />
         </p>
-        <h3
-          className={`font-display leading-tight uppercase break-words ${promoted ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl"}`}
-        >
+        <h3 className="font-display leading-tight uppercase break-words text-2xl md:text-3xl">
           <Link href={href} className="hover:text-primary">
             {event.title}
           </Link>
