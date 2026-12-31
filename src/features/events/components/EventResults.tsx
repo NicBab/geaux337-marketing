@@ -5,7 +5,7 @@ import { useEventCatalog } from "../hooks/useEventCatalog";
 import { selectPromotedEvents } from "../event-promotions";
 import type { CategoryFilter, EventRecord } from "../events.types";
 import { EventRow } from "./EventRow";
-import { PromotedEventCard } from "./PromotedEventCard";
+import { PromotedEventCarousel } from "./PromotedEventCarousel";
 
 export function EventResults({
   events,
@@ -42,14 +42,10 @@ export function EventResults({
   return featured.length || rows.length ? (
     <>
       {featured.length > 0 && (
-        <ul
-          aria-label="Promoted events"
-          className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"
-        >
-          {featured.map((event) => (
-            <PromotedEventCard key={event.id} event={event} />
-          ))}
-        </ul>
+        <PromotedEventCarousel
+          key={featured.map((event) => event.id).join("|")}
+          events={featured}
+        />
       )}
       {rows.length > 0 && (
         <ul className="mt-4 border-t border-border">
