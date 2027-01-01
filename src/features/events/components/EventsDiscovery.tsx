@@ -273,7 +273,11 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
               aria-live="polite"
             >
               {list.length} {list.length === 1 ? "listing" : "listings"}
-              {!when && !selectedDate ? " · Next 2 weeks" : ""}
+              {!when && !selectedDate
+                ? q.trim()
+                  ? " · All dates"
+                  : " · Next 2 weeks"
+                : ""}
             </p>
           )}
           {mapMode && !unavailable ? (

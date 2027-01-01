@@ -22,7 +22,7 @@ export function rangeForQuick(quick: string, now = new Date()) {
     return { start: today, end: addDays(today, 14) };
   if (quick === "tonight") {
     const start = new TZDate(today.getTime(), EVENT_TIME_ZONE);
-    start.setHours(18, 0, 0, 0);
+    start.setHours(17, 0, 0, 0);
     return { start, end: addDays(today, 1) };
   }
   if (quick === "tomorrow")
@@ -105,23 +105,33 @@ export type EventPhase = "upcoming" | "passed" | "archived";
 
 export function eventPhase(event: EventSchedule, now: number): EventPhase {
   const end = new Date(event.end_time || event.start_time).getTime();
-  if (event.archiveAt && Date.parse(event.archiveAt) <= now) return "archived";
-  if (!Number.isFinite(end) || (now < end && event.status !== "passed"))
-    return "upcoming";
-  if (event.archiveAt) return "passed";
-  const localEnd = new TZDate(end, EVENT_TIME_ZONE);
-  const archiveAt = new TZDate(
-    localEnd.getFullYear(),
-    localEnd.getMonth(),
-    localEnd.getDate() + 1,
-    3,
-    0,
-    0,
-    0,
-    EVENT_TIME_ZONE,
-  ).getTime();
+
+  if (!Number.isFinite(end) || now < end) return "upcoming";
+
+  const archiveAt = end + 2 * 60 * 60 * 1000;
+
   return now >= archiveAt ? "archived" : "passed";
 }
+
+// export function eventPhase(event: EventSchedule, now: number): EventPhase {
+//   const end = new Date(event.end_time || event.start_time).getTime();
+//   if (event.archiveAt && Date.parse(event.archiveAt) <= now) return "archived";
+//   if (!Number.isFinite(end) || (now < end && event.status !== "passed"))
+//     return "upcoming";
+//   if (event.archiveAt) return "passed";
+//   const localEnd = new TZDate(end, EVENT_TIME_ZONE);
+//   const archiveAt = new TZDate(
+//     localEnd.getFullYear(),
+//     localEnd.getMonth(),
+//     localEnd.getDate() + 1,
+//     3,
+//     0,
+//     0,
+//     0,
+//     EVENT_TIME_ZONE,
+//   ).getTime();
+//   return now >= archiveAt ? "archived" : "passed";
+// }
 
 type ScheduledEvent = {
   start_time: string;
@@ -194,4 +204,39 @@ export function eventIsHappeningNow(
   return slots.some(
     (slot) => Date.parse(slot.startsAt) <= now && now < Date.parse(slot.endsAt),
   );
+}
+
+// Display status follows the next actual showtime, not the event's overall date range.
+export type EventDisplayStatus =
+  "passed" | "now" | "soon" | "today" | "tonight" | "tomorrow";
+
+export function eventDisplayStatus(
+  event: EventSchedule & ScheduledEvent,
+  now: number,
+): EventDisplayStatus | null {
+  const phase = eventPhase(event, now);
+  if (phase === "passed") return "passed";
+  if (phase !== "upcoming") return null;
+  if (eventIsHappeningNow(event, now)) return "now";
+
+  const starts = event.schedule?.length
+    ? event.schedule.map((slot) => Date.parse(slot.startsAt))
+    : [Date.parse(event.start_time)];
+  const nextStart = Math.min(...starts.filter((start) => start > now));
+  if (!Number.isFinite(nextStart)) return null;
+  if (nextStart - now <= 2 * 60 * 60 * 1000) return "soon";
+
+  const tonight = rangeForQuick("tonight", new Date(now));
+  if (nextStart < tonight.end.getTime()) {
+    return nextStart < tonight.start.getTime() ? "today" : "tonight";
+  }
+
+  const tomorrow = rangeForQuick("tomorrow", new Date(now));
+  if (
+    nextStart >= tomorrow.start.getTime() &&
+    nextStart < tomorrow.end.getTime()
+  ) {
+    return "tomorrow";
+  }
+  return null;
 }
