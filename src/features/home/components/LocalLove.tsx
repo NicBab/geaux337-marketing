@@ -10,7 +10,7 @@ export function LocalLove() {
         src={img.market}
         alt="Local artisan selling handmade goods at an Acadiana craft market"
         loading="lazy"
-        className="h-full min-h-[420px] w-full rounded-xl object-cover"
+        className="h-full max-h-[550px] w-full object-cover"
       />
       <div className="flex flex-col justify-center px-5 py-20 lg:px-16">
         <Eyebrow className="text-primary">Built on local love</Eyebrow>

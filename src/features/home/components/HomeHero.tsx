@@ -21,9 +21,9 @@ export function HomeHero() {
         <h1 className="animate-rise mt-5 font-display text-6xl sm:text-7xl leading-[0.85] uppercase md:text-[9.5rem]">
           Your City.
           <br />
-          Your Plans.
-          <br />
           <span className="text-accent">Your 337.</span>
+          <br />
+          
         </h1>
         <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <p className="animate-rise max-w-xl font-serif text-xl italic opacity-90 md:text-2xl">
