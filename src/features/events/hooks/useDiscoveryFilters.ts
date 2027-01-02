@@ -35,8 +35,10 @@ export function filterDiscovery(
       ? rangeForQuick(period, new Date(now))
       : rangeForQuick("all", new Date(now));
   const term = query.trim().toLowerCase();
-  const searchAllDates =
-    term.length > 0 && !date && !datePresets.some((p) => p.id === period);
+  const browseAllDates =
+    (category !== "all" || term.length > 0) &&
+    !date &&
+    !datePresets.some((p) => p.id === period);
   return events.filter((event) => {
     const phase = eventPhase(event, now);
     if (phase === "archived") return false;
@@ -48,7 +50,7 @@ export function filterDiscovery(
       phase === "passed" &&
       start < range.start.getTime();
     return (
-      (searchAllDates || inRange || grace) &&
+      (browseAllDates || inRange || grace) &&
       (category === "all" || event.category === category) &&
       (!city || event.city === city) &&
       (!term ||

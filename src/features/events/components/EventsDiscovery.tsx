@@ -148,7 +148,7 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
                       setCalendarOpen(false);
                     }}
                   >
-                    Clear date · Next 2 weeks
+                    Clear date
                   </Button>
                 </div>
               </PopoverContent>
@@ -274,9 +274,9 @@ export function EventsDiscovery({ mapMode = false }: { mapMode?: boolean }) {
             >
               {list.length} {list.length === 1 ? "listing" : "listings"}
               {!when && !selectedDate
-                ? q.trim()
+                ? cat !== "all" || q.trim()
                   ? " · All dates"
-                  : " · Next 2 weeks"
+                  : " · Next 30 days"
                 : ""}
             </p>
           )}

@@ -27,14 +27,25 @@ export function AboutContent() {
           </div>
           <div className="space-y-6 text-lg text-muted-foreground">
             <p className="font-serif text-2xl italic text-foreground">
-              The best things in Acadiana aren&apos;t always the easiest to
-              find.
+              {/* The best things in Acadiana aren&apos;t always the easiest to
+              find. */}
+              Welcome to Geaux337 — Acadiana’s new local event discovery
+              platform
             </p>
             <p>
-              A dance hall down the highway. A pop-up around the corner. A
-              market worth getting up early for. Geaux337 brings those plans
-              together so you can spend less time searching and more time
-              showing up.
+              Built to connect our community with everything happening around
+              us. From live music and festivals to local markets, nightlife,
+              community gatherings, and family-friendly activities, Geaux337
+              will make discovering what’s happening across Acadiana easier than
+              ever — all in one place. Follow our page, invite your friends, and stay tuned
+              for our official launch announcement! Discover more.
+              Experience more. Geaux Local.
+            </p>
+
+            <p>
+              Our mission is to bring our community closer together while
+              supporting local businesses, musicians, venues, and event
+              organizers.
             </p>
             <p>
               For the locals who know every back road and the visitors here for

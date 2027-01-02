@@ -19,7 +19,7 @@ export const img = {
   family: localImage("family.jpg"),
   outdoor: localImage("outdoor.jpg"),
   merch: localImage("merch.jpg"),
-  market: localImage("market.jpg"),
+  market: localImage("lake-martin-hiacynth-0ct2026.png"),
 };
 
 export const heroImages = {
@@ -28,5 +28,5 @@ export const heroImages = {
   organizers: "/images/heroes/village-beats-oct2026.webp",
   partners: "/images/heroes/festival-acadien-2026.webp",
   about: "/images/heroes/lake-martin-cypress-sunset-oct2026.webp",
-  contact: "/images/heroes/geaux337-avatar.webp",
+  contact: "/images/heroes/luna-bird-keys.png",
 };

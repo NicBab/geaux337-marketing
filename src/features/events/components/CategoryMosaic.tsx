@@ -4,6 +4,66 @@ import { ArrowUpRight } from "lucide-react";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { MarketingImage } from "@/components/ui/MarketingImage";
 import { useEventCatalog } from "../hooks/useEventCatalog";
+import { eventDisplayStatus, eventPhase } from "@/lib/dates";
+import type { EventRecord } from "../events.types";
+
+function categoryEventImages(events: EventRecord[], now: number) {
+  const selected = new Map<
+    string,
+    { image: string; priority: number; nextStart: number; id: string }
+  >();
+
+  for (const event of events) {
+    const image =
+      event.image_detail_url || event.image_url || event.image_thumbnail_url;
+    if (
+      !image ||
+      event.status === "passed" ||
+      eventPhase(event, now) !== "upcoming"
+    ) {
+      continue;
+    }
+
+    const status = eventDisplayStatus(event, now);
+    const priority =
+      status === "now"
+        ? 0
+        : status === "soon"
+          ? 1
+          : status === "today" || status === "tonight"
+            ? 2
+            : status === "tomorrow"
+              ? 3
+              : 4;
+    const starts = event.schedule?.length
+      ? event.schedule.map((slot) => Date.parse(slot.startsAt))
+      : [Date.parse(event.start_time)];
+    const nextStart =
+      status === "now"
+        ? now
+        : Math.min(...starts.filter((start) => start > now));
+    if (!Number.isFinite(nextStart)) continue;
+
+    const previous = selected.get(event.category);
+    if (
+      !previous ||
+      priority < previous.priority ||
+      (priority === previous.priority &&
+        (nextStart < previous.nextStart ||
+          (nextStart === previous.nextStart && event.id < previous.id)))
+    ) {
+      selected.set(event.category, {
+        image,
+        priority,
+        nextStart,
+        id: event.id,
+      });
+    }
+  }
+
+  return selected;
+}
+
 function categoryArt(img: {
   music?: string;
   food?: string;
@@ -28,7 +88,8 @@ export function CategoryMosaic({
 }: {
   images: Parameters<typeof categoryArt>[0];
 }) {
-  const { categories: catalog } = useEventCatalog();
+  const { categories: catalog, events, now } = useEventCatalog();
+  const eventImages = categoryEventImages(events, now);
   const art = categoryArt(images);
   const categories = [...catalog]
     .sort(
@@ -58,7 +119,7 @@ export function CategoryMosaic({
               className={`group relative overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""} ${i === 3 ? "md:row-span-2" : ""}`}
             >
               <MarketingImage
-                src={c.image}
+                src={eventImages.get(c.id)?.image ?? c.image}
                 alt=""
                 loading="lazy"
                 className="absolute inset-0 size-full rounded-xl object-cover transition duration-700 group-hover:scale-105"
